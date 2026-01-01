@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>فلش‌کارت‌های علوم پایه هشتم</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
+    <style>
+        body {
+            font-family: 'Vazirmatn', sans-serif;
+            background: linear-gradient(135deg, #fff5f5 0%, #fffaf0 100%);
+            min-height: 100vh;
+        }
+
+        .perspective {
+            perspective: 1000px;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .card-flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-front {
+            background: white;
+            border: 2px solid #fed7aa;
+        }
+
+        .card-back {
+            background: #ffedd5;
+            color: #9a3412;
+            transform: rotateY(180deg);
+            border: 2px solid #fb923c;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #ffedd5;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #fb923c, #f97316);
+            transition: width 0.3s ease;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <header class="text-center mb-10">
+            <h1 class="text-3xl md:text-4xl font-black text-orange-800 mb-2">علوم پایه هشتم</h1>
+            <p class="text-orange-600">یادگیری سریع با فلش‌کارت‌های هوشمند</p>
+            
+            <div class="mt-6 bg-white p-4 rounded-2xl shadow-sm border border-orange-100">
+                <div class="flex justify-between items-center mb-2 text-sm font-bold text-orange-700">
+                    <span>پیشرفت مطالعه</span>
+                    <span id="progress-text">0 از 20</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Cards Grid -->
+        <div id="cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Cards will be injected here by JS -->
+        </div>
+
+        <footer class="mt-16 text-center text-orange-400 text-sm">
+            <p>برای مشاهده پاسخ، روی هر کارت کلیک کنید.</p>
+        </footer>
+    </div>
+
+    <script>
+        const cardsData = [
+            { q: "انرژی چیست؟", a: "توانایی انجام کار یا ایجاد تغییر در یک جسم", icon: "⚡" },
+            { q: "چند نوع انرژی داریم؟ نام ببرید.", a: "حرکتی، پتانسیل، گرمایی، الکتریکی، نوری، شیمیایی، صوتی", icon: "🌈" },
+            { q: "انرژی پتانسیل به چه چیزی بستگی دارد؟", a: "جرم جسم، ارتفاع و نیروی گرانش", icon: "⚖️" },
+            { q: "انرژی جنبشی چیست؟", a: "انرژی ناشی از حرکت جسم", icon: "🏃" },
+            { q: "تبدیل انرژی یعنی چه؟", a: "تغییر یک نوع انرژی به نوع دیگر (مثلاً الکتریکی به نوری)", icon: "🔄" },
+            { q: "ماده چیست؟", a: "هر چیزی که جرم دارد و فضا اشغال می‌کند", icon: "📦" },
+            { q: "عنصر چیست؟", a: "ماده‌ای خالص که از یک نوع اتم ساخته شده است", icon: "⚛️" },
+            { q: "تفاوت عنصر و ترکیب چیست؟", a: "عنصر یک نوع اتم دارد، ترکیب از چند نوع اتم تشکیل شده است", icon: "🧪" },
+            { q: "تغییر فیزیکی چیست؟", a: "تغییری که ماده جدیدی تولید نمی‌کند (مثل ذوب شدن)", icon: "🧊" },
+            { q: "تغییر شیمیایی چیست؟", a: "تغییری که ماده جدید تولید می‌کند (مثل سوختن)", icon: "🔥" },
+            { q: "سلول چیست؟", a: "کوچک‌ترین واحد زنده بدن جانداران", icon: "🦠" },
+            { q: "تفاوت سلول گیاهی و جانوری چیست؟", a: "سلول گیاهی دیواره سلولی و کلروپلاست دارد", icon: "🌿" },
+            { q: "بافت چیست؟", a: "مجموعه‌ای از سلول‌های مشابه با کار مشترک", icon: "🕸️" },
+            { q: "دستگاه در بدن انسان چیست؟", a: "مجموعه‌ای از اندام‌ها که یک وظیفه مشخص دارند", icon: "🫁" },
+            { q: "فتوسنتز چیست؟", a: "فرایندی که گیاهان با نور خورشید غذا تولید می‌کنند", icon: "☀️" },
+            { q: "سنگ‌ها چگونه تشکیل می‌شوند؟", a: "از سرد شدن مواد مذاب یا تجمع رسوبات", icon: "🌋" },
+            { q: "انواع سنگ‌ها را نام ببرید.", a: "آذرین، رسوبی، دگرگونی", icon: "💎" },
+            { q: "فرسایش چیست؟", a: "جابه‌جایی و سایش سنگ‌ها توسط آب، باد یا یخ", icon: "💨" },
+            { q: "زلزله چگونه ایجاد می‌شود؟", a: "بر اثر آزاد شدن انرژی در گسل‌های زمین", icon: "🌍" },
+            { q: "گسل چیست؟", a: "شکستگی در پوسته زمین که دو طرف آن جابه‌جا می‌شوند", icon: "〰️" }
+        ];
+
+        const container = document.getElementById('cards-container');
+        const progressText = document.getElementById('progress-text');
+        const progressFill = document.getElementById('progress-fill');
+        const flippedCards = new Set();
+
+        function updateProgress() {
+            const count = flippedCards.size;
+            const percentage = (count / cardsData.length) * 100;
+            progressText.innerText = `${count} از ${cardsData.length}`;
+            progressFill.style.width = `${percentage}%`;
+        }
+
+        cardsData.forEach((card, index) => {
+            const cardElement = document.createElement('div');
+            cardElement.className = 'perspective';
+            cardElement.innerHTML = `
+                <div class="card-inner" id="card-${index}">
+                    <div class="card-front">
+                        <span class="text-4xl mb-4 animate-float">${card.icon}</span>
+                        <span class="text-xs font-bold text-orange-400 mb-2">کارت شماره ${index + 1}</span>
+                        <h3 class="text-lg font-bold text-gray-800 leading-relaxed">${card.q}</h3>
+                    </div>
+                    <div class="card-back">
+                        <span class="text-xs font-bold text-orange-600 mb-2 italic">پاسخ</span>
+                        <p class="text-md font-medium leading-loose">${card.a}</p>
+                    </div>
+                </div>
+            `;
+
+            cardElement.addEventListener('click', () => {
+                const inner = document.getElementById(`card-${index}`);
+                inner.parentElement.classList.toggle('card-flipped');
+                
+                if (inner.parentElement.classList.contains('card-flipped')) {
+                    flippedCards.add(index);
+                }
+                updateProgress();
+            });
+
+            container.appendChild(cardElement);
+        });
+    </script>
+</body>
+</html>
